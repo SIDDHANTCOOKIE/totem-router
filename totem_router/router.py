@@ -30,6 +30,8 @@ class Decision:
 
 def validate(request: Mapping[str, Any]) -> None:
     """Raise ValueError unless the request has the shape the model was trained on."""
+    if not isinstance(request, Mapping):
+        raise ValueError("request must be a JSON object")
     if request.get("kind") not in KINDS:
         raise ValueError(f"kind must be one of {KINDS}")
     if not isinstance(request.get("task"), str) or not request["task"].strip():
@@ -37,6 +39,8 @@ def validate(request: Mapping[str, Any]) -> None:
     cands = request.get("candidates")
     if not isinstance(cands, list) or not 1 <= len(cands) <= MAX_CANDIDATES:
         raise ValueError(f"candidates must be a list of 1 to {MAX_CANDIDATES} agents")
+    if any(not isinstance(c, Mapping) for c in cands):
+        raise ValueError("every candidate must be a JSON object")
     ids = [c.get("id") for c in cands]
     if any(not isinstance(i, str) or not i for i in ids) or len(set(ids)) != len(ids):
         raise ValueError("every candidate needs a unique string id")
