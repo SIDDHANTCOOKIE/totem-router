@@ -239,7 +239,7 @@ class H(BaseHTTPRequestHandler):
             else:
                 if data.get("model") != args.model_id or data.get("stream") or [m["role"] for m in data["messages"]] != ["system", "user"]: return self.bad()
                 task = json.loads(data["messages"][1]["content"])
-            validate(task)  # the same checks as the Python API, so both accept exactly the inputs the model was trained on
+            validate(task)
             encoded = encode(task)
         except (KeyError, IndexError, TypeError, ValueError, AttributeError): return self.bad()
         if state["stopping"]: return self.send_error(503)

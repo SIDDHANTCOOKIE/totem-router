@@ -9,7 +9,7 @@ from typing import Any, Mapping, Sequence
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from .encoding import MAX_CANDIDATES, Encoder, decide, forward
+from .encoding import MAX_CANDIDATES, Encoder, decide, forward, shared_context
 
 DEFAULT_BASE = "Qwen/Qwen3-8B"
 DEFAULT_ADAPTER = "totemlayer/totem-router-8b"
@@ -50,8 +50,7 @@ def validate(request: Mapping[str, Any]) -> None:
         caps = c.get("capabilities")
         if not isinstance(caps, list) or not all(isinstance(x, str) for x in caps):
             raise ValueError("capabilities must be a list of strings")
-        if "sharedContext" in c and not isinstance(c["sharedContext"], str):
-            raise ValueError("sharedContext must be a string when present")
+        shared_context(c)
 
 
 def _abstain_margin(adapter: str) -> float:
